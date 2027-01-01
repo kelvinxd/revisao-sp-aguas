@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1128">
+<meta name="robots" content="noindex, nofollow">
+<title>Revisão SP Águas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Poppins";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/poppins-latin-400-normal.woff2") format("woff2");}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/poppins-latin-500-normal.woff2") format("woff2");}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/poppins-latin-600-normal.woff2") format("woff2");}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/poppins-latin-700-normal.woff2") format("woff2");}
+/* Tema "Marinho": azul-marinho profundo, moderno, Poppins.
+   Sem data-theme (automático) e com data-theme=dark a página fica escura;
+   data-theme=light usa a mesma paleta em versão clara (azuis sobre branco-gelo). */
+:root {
+  color-scheme: dark;
+  /* paleta base */
+  --bg:   light-dark(#f5f8ff, #0a1128);
+  --bg2:  light-dark(#eaf0ff, #070d1f);
+  --card: light-dark(#ffffff, #0f1a36);
+  --card2: light-dark(#f8faff, #13214a);
+  --glass: light-dark(rgb(255 255 255/.78), rgb(15 26 54/.72));
+  --lin:  light-dark(rgb(30 58 138/.14), rgb(148 163 184/.14));
+  --lin2: light-dark(rgb(30 58 138/.26), rgb(148 163 184/.26));
+  --tx:   light-dark(#0b1533, #e6ecff);
+  --mut:  light-dark(#45527a, #9fb0d6);
+  --vd:   #22c55e;   /* verde: certo */
+  --vm:   #ef4444;   /* vermelho: errado */
+  --az:   #3b82f6;   /* azul elétrico */
+  --az2:  #60a5fa;   /* azul claro */
+  --ceu:  #22d3ee;   /* ciano: realces */
+  --rx:   #8b5cf6;   /* violeta */
+  --tea:  #14b8a6;   /* verde-azulado */
+  --am:   #f59e0b;   /* âmbar: branco / aviso */
+
+  /* nomes usados no resto da folha */
+  --ink:    var(--tx);
+  --soft:   var(--mut);
+  --mist:   light-dark(rgb(219 230 255/.45), rgb(7 13 31/.45));
+  --line:   var(--lin);
+  --deep:   light-dark(#e6edff, #0c1530);
+  --deep-ink: var(--tx);
+  --acc:    light-dark(#1d4ed8, #7cb6ff);
+  --acc-bg: light-dark(rgb(59 130 246/.10), rgb(59 130 246/.16));
+  --ring:   light-dark(#2563eb, #60a5fa);
+  --ok:     light-dark(#15803d, #4ade80);
+  --ok-bg:  light-dark(rgb(34 197 94/.10), rgb(34 197 94/.13));
+  --ok-solid: #15803d;
+  --bad:    light-dark(#b91c1c, #fca5a5);
+  --bad-bg: light-dark(rgb(239 68 68/.08), rgb(239 68 68/.13));
+  --bad-solid: #dc2626;
+  --warn:   light-dark(#92400e, #fcd34d);
+  --warn-bg: light-dark(rgb(245 158 11/.14), rgb(245 158 11/.14));
+  --rx-tx:  light-dark(#6d28d9, #c4b5fd);
+  --tea-tx: light-dark(#0f766e, #5eead4);
+  --ceu-tx: light-dark(#1d4ed8, #67e8f9);
+
+  --r-lg: 16px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --sh:   light-dark(0 10px 30px rgb(30 58 138/.10), 0 10px 30px rgb(0 0 0/.35));
+  --sh-s: light-dark(0 2px 10px rgb(30 58 138/.08), 0 4px 14px rgb(0 0 0/.25));
+  --t:    .18s ease;
+
+  --grad-card: linear-gradient(180deg, light-dark(rgb(59 130 246/.025), rgb(148 163 184/.04)), transparent 60%);
+  --grad-btn:  linear-gradient(180deg, light-dark(#ffffff, rgb(148 163 184/.08)), light-dark(#f1f5ff, rgb(148 163 184/.03)));
+  --grad-btn-h: linear-gradient(180deg, light-dark(#eef3ff, rgb(148 163 184/.16)), light-dark(#e3ebff, rgb(148 163 184/.09)));
+  --grad-az:   linear-gradient(135deg, #2563eb, #1d4ed8);
+  --grad-az-h: linear-gradient(135deg, #2f6df0, #2257e0);
+  --grad-acc:  linear-gradient(90deg, #3b82f6, #60a5fa);
+  --grad-prog: linear-gradient(90deg, #3b82f6, #22d3ee);
+  --grad-vd:   linear-gradient(135deg, #15803d, #166534);
+  --grad-vm:   linear-gradient(135deg, #dc2626, #b91c1c);
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark]  { color-scheme: dark; }
+/* ---------- Revisão SP Águas v2: simples, para toque ---------- */
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { background: var(--bg2); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgb(30 58 138/.18), transparent 70%),
+    linear-gradient(180deg, var(--bg2), var(--bg) 40%);
+  background-attachment: fixed;
+  color: var(--tx);
+  font: 17px/1.6 "Poppins", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; }
+a { color: var(--acc); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 max(4vw, 14px); }
+
+/* barra do topo */
+.bar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--lin);
+}
+.bar .wrap { display: flex; align-items: center; gap: 10px; min-height: 60px; }
+.bar h1 { font-size: 20px; font-weight: 600; margin: 0; flex: 1; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar .sub { display: block; font-size: 13px; font-weight: 400; color: var(--mut); }
+.ib { min-width: 48px; min-height: 48px; border-radius: 12px; border: 1px solid var(--lin2); background: var(--grad-btn); cursor: pointer; font-size: 20px; }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--lin2); background: var(--grad-btn); cursor: pointer; font-weight: 500; }
+
+/* início */
+.hero { padding: 22px 0 6px; }
+.hero .k { color: var(--mut); font-size: 14px; margin: 0 0 4px; }
+.hero .sum { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+.pill { background: var(--card); border: 1px solid var(--lin); border-radius: 999px; padding: 6px 14px; font-size: 15px; }
+.pill b { font-weight: 600; }
+.grp { margin: 24px 0 8px; font-size: 15px; font-weight: 600; color: var(--mut); text-transform: uppercase; letter-spacing: .06em; }
+.discs { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.disc {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  background: var(--card); border: 2px solid light-dark(rgb(30 58 138/.6), rgb(191 209 235/.6)); border-left: 8px solid var(--az); border-radius: 14px;
+  padding: 16px 18px; box-shadow: var(--sh-s); transition: transform .12s ease, border-color .12s ease;
+}
+.disc:active { transform: scale(.985); }
+.disc .nm { font-weight: 600; font-size: 17px; line-height: 1.3; display: block; }
+.disc .st { display: flex; justify-content: space-between; gap: 8px; color: var(--mut); font-size: 14px; margin-top: 10px; }
+.disc .go { color: var(--acc); font-weight: 600; }
+.prog { height: 8px; border-radius: 99px; background: var(--lin); overflow: hidden; margin-top: 8px; }
+.prog i { display: block; height: 100%; background: var(--grad-prog); border-radius: 99px; }
+.disc.done .prog i { background: linear-gradient(90deg, #22c55e, #4ade80); }
+
+/* filtros da disciplina */
+.seg { display: flex; gap: 8px; padding: 14px 0 4px; overflow-x: auto; }
+.seg button { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--lin2); background: var(--card); cursor: pointer; font-size: 15px; }
+.seg button[aria-pressed="true"] { background: var(--grad-az); color: #fff; border-color: transparent; }
+
+/* questão */
+.q { background: var(--card); border: 2px solid var(--lin2); border-radius: 16px; padding: 18px; margin: 14px 0; box-shadow: var(--sh-s); scroll-margin-top: 76px; }
+.q .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: var(--mut); margin-bottom: 10px; }
+.q .num { font-weight: 600; color: var(--tx); font-size: 15px; }
+.tag { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 99px; }
+.tag.real { background: var(--ok-bg); color: var(--ok); }
+.tag.ad { background: var(--warn-bg); color: var(--warn); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); }
+.tag.bad { background: var(--bad-bg); color: var(--bad); }
+.q .src { width: 100%; font-size: 13px; }
+.q .x { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 14px; }
+.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.opt {
+  display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left;
+  min-height: 56px; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+  border: 1.5px solid var(--lin2); background: var(--card2);
+}
+.opt .l { flex: 0 0 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 600; background: var(--lin); }
+.opt .t { padding-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.opt[aria-pressed="true"] { border-color: var(--az); background: var(--acc-bg); }
+.opt[aria-pressed="true"] .l { background: var(--az); color: #fff; }
+div.opt { cursor: default; }
+.opt.right { border-color: #22c55e; background: var(--ok-bg); }
+.opt.right .l { background: #16a34a; color: #fff; }
+.opt.wrong { border-color: #ef4444; background: var(--bad-bg); }
+.opt.wrong .l { background: #dc2626; color: #fff; }
+.opt .mk { margin-left: auto; font-size: 13px; font-weight: 600; padding-top: 6px; white-space: nowrap; }
+.opt.right .mk { color: var(--ok); }
+.opt.wrong .mk { color: var(--bad); }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.btn { min-height: 50px; padding: 0 22px; border-radius: 14px; border: 1px solid var(--lin2); background: var(--grad-btn); cursor: pointer; font-weight: 600; font-size: 16px; }
+.btn.go { background: var(--grad-az); color: #fff; border-color: transparent; }
+.btn.go:disabled { opacity: .45; cursor: not-allowed; }
+.btn.danger { background: var(--grad-vm); color: #fff; border-color: transparent; }
+.lk { background: none; border: 0; color: var(--mut); text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 6px; font-size: 14px; }
+.res { margin-top: 14px; border-radius: 14px; padding: 14px 16px; border: 1px solid var(--lin2); }
+.res.ok { background: var(--ok-bg); border-color: rgb(34 197 94/.35); }
+.res.bad { background: var(--bad-bg); border-color: rgb(239 68 68/.35); }
+.res .h { font-weight: 600; font-size: 17px; margin: 0 0 6px; }
+.res.ok .h { color: var(--ok); }
+.res.bad .h { color: var(--bad); }
+.res .cm { white-space: pre-line; margin: 0; }
+.empty { text-align: center; color: var(--mut); padding: 40px 10px; }
+.foot { text-align: center; padding: 20px 0 6px; }
+
+/* menu */
+.sheet-bg { position: fixed; inset: 0; background: rgb(0 0 0/.45); z-index: 20; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 86vh; overflow: auto;
+  background: var(--card); border-radius: 20px 20px 0 0; border-top: 1px solid var(--lin2);
+  padding: 18px max(4vw, 16px) calc(22px + env(safe-area-inset-bottom));
+}
+.sheet h2 { font-size: 19px; margin: 0 0 12px; }
+.sheet .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.sheet p { margin: 8px 0; }
+.hint { color: var(--mut); font-size: 14px; }
+.updbar { background: var(--acc-bg); border: 1px solid var(--lin2); border-radius: 12px; padding: 10px 14px; margin: 12px 0 0; }
+.loading { padding: 60px 0; text-align: center; color: var(--mut); }
+.loading.err { color: var(--bad); text-align: left; }
+input.key { width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid var(--lin2); background: var(--card2); color: var(--tx); padding: 0 12px; font: inherit; margin-top: 10px; }
+
+.opts .row { display: flex; gap: 8px; align-items: stretch; }
+.opts .row .opt { flex: 1; min-width: 0; }
+.cut { flex: 0 0 52px; border-radius: 14px; border: 1.5px solid var(--lin2); background: var(--card2); color: var(--mut); display: grid; place-items: center; cursor: pointer; }
+.cut.on { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.opt.struck { opacity: .5; border-style: dashed; background: transparent; }
+.opt.struck .t { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--bad); color: var(--mut); }
+.opt.struck .l { position: relative; background: transparent; border: 1.5px dashed var(--lin2); color: var(--mut); }
+.opt.struck .l::after { content: ""; position: absolute; left: 3px; right: 3px; top: 50%; height: 2px; background: var(--bad); transform: rotate(-45deg); border-radius: 2px; }
+.tiphint { margin: 10px 2px 0; font-size: 13px; }
+.hero .k .ver { float: right; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: var(--acc-bg); color: var(--az); }
+.gboard { margin: 14px 0 4px; padding: 16px; border-radius: 16px; background: var(--card); border: 2px solid var(--az); box-shadow: var(--sh-s); }
+.bt { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--mut); text-transform: uppercase; letter-spacing: .05em; }
+.board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.bx { background: var(--card2); border: 1.5px solid var(--lin2); border-radius: 12px; padding: 10px 8px; text-align: center; }
+.bx b { display: block; font-size: 24px; font-weight: 700; line-height: 1.15; }
+.bx b small { font-size: 15px; font-weight: 600; color: var(--mut); }
+.bx span { font-size: 13px; color: var(--mut); }
+.bx.ok b { color: var(--ok); }
+.bx.bad b { color: var(--bad); }
+.board.big .bx b { font-size: 32px; }
+.gboard .btn { width: 100%; margin-top: 12px; }
+#dboard { margin: 14px 0 10px; }
+#dboard:empty { display: none; }
+.fim { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: var(--bad-bg); border: 1.5px solid rgb(239 68 68/.35); }
+.fim.ok { background: var(--ok-bg); border-color: rgb(34 197 94/.35); }
+.fim .h { margin: 0 0 10px; font-weight: 600; }
+.fim p { margin: 0; }
+.fim .btn { width: 100%; }
+@media (max-width: 520px) { .board { grid-template-columns: repeat(2, 1fr); } }
+
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <button type="button" class="back" id="backBtn" data-act="home" hidden>‹ Disciplinas</button>
+  <h1 id="title">Revisão SP Águas<span class="sub" id="subtitle">Analista · TI e Ciência de Dados · FGV</span></h1>
+  <button type="button" class="ib" id="menuBtn" data-act="menu" aria-label="Menu">⋮</button>
+</div></header>
+
+<main class="wrap">
+  <div id="upd" class="updbar" hidden role="status"></div>
+  <div id="loading" class="loading" role="status" aria-live="polite"><p id="loadMsg">Abrindo as questões…</p></div>
+  <section id="home" hidden></section>
+  <section id="disc" hidden></section>
+</main>
+
+<div id="sheetBg" class="sheet-bg" data-act="close" hidden></div>
+<div id="sheet" class="sheet" role="dialog" aria-label="Menu" hidden></div>
+<input type="file" id="bkFile" accept="application/json,.json" hidden>
+
+<script>
+"use strict";
+const APP_VER = "7";
+/* Revisão SP Águas: toque na disciplina, resolva a lista, envie, leia o comentário. */
+const STORE_KEY = "spaguas-v6";          // progresso (v6 começou zerado, a pedido)
+const KEY_KEY = "spaguas-rev-chave";     // chave do banco cifrado (mesma da v1)
+const THEME_KEY = "spaguas-v2-tema";
+const LETTERS = "ABCDE";
+const PROVA = new Date(2027, 0, 31, 8, 0, 0);
+const SCISSORS = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`;
+
+let D = null, byId = {}, subjByD = {};
+let ST = { a: {}, t: {}, p: {}, x: {} }; // a[id] = letra enviada; t[id] = hora; p[id] = selecionada (não enviada); x[id] = letras riscadas
+const sel = new Proxy({}, { get: (_, id) => ST.p[id], set: (_, id, v) => { ST.p[id] = v; return true; }, deleteProperty: (_, id) => { delete ST.p[id]; return true; }, ownKeys: () => Reflect.ownKeys(ST.p), getOwnPropertyDescriptor: (_, id) => Reflect.getOwnPropertyDescriptor(ST.p, id) });
+function strikesOf(id) { const o = {}; for (const L of ST.x[id] || "") o[L] = 1; return o; }
+function setStrikes(id, o) { const v = LETTERS.split("").filter((L) => o[L]).join(""); if (v) ST.x[id] = v; else delete ST.x[id]; }
+const view = { d: null, filter: "all", ids: [] };   // d = disciplina ou "__redo" (erradas de todas)
+const REDO = "__redo";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = (n, t) => (t ? Math.round(100 * n / t) + "%" : "–");
+
+/* ---------- gravação: localStorage + IndexedDB, a cada confirmação ---------- */
+let idbP = null;
+function idb() {
+  if (idbP) return idbP;
+  idbP = new Promise((ok) => {
+    try {
+      const r = indexedDB.open("revisao-spaguas", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ok(null);
+    } catch (e) { ok(null); }
+  });
+  return idbP;
+}
+async function idbGet(k) {
+  const db = await idb(); if (!db) return null;
+  return new Promise((ok) => { try { const q = db.transaction("kv", "readonly").objectStore("kv").get(k); q.onsuccess = () => ok(q.result == null ? null : q.result); q.onerror = () => ok(null); } catch (e) { ok(null); } });
+}
+async function idbPut(k, v) {
+  const db = await idb(); if (!db) return false;
+  return new Promise((ok) => { try { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = () => ok(true); tx.onerror = () => ok(false); } catch (e) { ok(false); } });
+}
+let savedAt = 0, saveErr = false;
+function clean(s) {
+  const o = { a: {}, t: {}, p: {}, x: {} };
+  const ok1 = (v) => typeof v === "string" && v.length === 1 && LETTERS.includes(v);
+  if (s && typeof s === "object") {
+    for (const id in s.a || {}) if (ok1(s.a[id])) { o.a[id] = s.a[id]; o.t[id] = +((s.t || {})[id]) || 0; }
+    for (const id in s.p || {}) if (ok1(s.p[id]) && !o.a[id]) o.p[id] = s.p[id];
+    for (const id in s.x || {}) if (typeof s.x[id] === "string") { const v = LETTERS.split("").filter((L) => s.x[id].includes(L)).join(""); if (v) o.x[id] = v; }
+  }
+  return o;
+}
+function save() {
+  savedAt = Math.max(Date.now(), savedAt + 1);
+  const snap = { v: 2, t: savedAt, st: ST };
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(snap)); saveErr = false; } catch (e) { saveErr = true; }
+  idbPut("state6", snap);
+}
+async function loadLocal() {
+  let a = null;
+  try { a = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { a = null; }
+  const b = await idbGet("state6");
+  const pick = [a, b].filter((x) => x && x.st).sort((x, y) => (y.t || 0) - (x.t || 0))[0];
+  ST = clean(pick && pick.st);
+  savedAt = pick ? pick.t || 0 : 0;
+  if (pick && (!a || !b || a.t !== b.t)) save();
+}
+
+/* ---------- contas ---------- */
+const itemsOf = (d) => d === REDO ? view.ids.map((id) => byId[id]).filter(Boolean) : D.items.filter((i) => i.d === d);
+const subjOf = (d) => d === REDO ? { nome: "Refazer erradas", d: REDO } : subjByD[d];
+const wrongOf = (list) => list.filter((i) => ST.a[i.id] && ST.a[i.id] !== i.g);
+function board(st, big) {
+  return `<div class="board${big ? " big" : ""}">
+    <div class="bx ok"><b>${st.c}</b><span>acertos</span></div>
+    <div class="bx bad"><b>${st.e}</b><span>erros</span></div>
+    <div class="bx"><b>${pct(st.c, st.f)}</b><span>de acerto</span></div>
+    <div class="bx"><b>${st.f}<small>/${st.n}</small></b><span>feitas</span></div>
+  </div>`;
+}
+function discBoard() {
+  const all = itemsOf(view.d), st = stats(all);
+  if (!st.n) return "";
+  let end = "";
+  if (!st.left) {
+    const w = st.e;
+    end = `<div class="fim ${w ? "" : "ok"}"><p class="h">${view.d === REDO ? "Você terminou de refazer" : "Você terminou esta disciplina"}: ${st.c} de ${st.n} (${pct(st.c, st.n)})</p>
+      ${w ? `<button type="button" class="btn go" data-act="redo-wrong" data-scope="disc">Refazer as ${w} erradas</button>` : `<p>Acertou todas.</p>`}</div>`;
+  }
+  return `<p class="bt">Placar ${view.d === REDO ? "destas questões" : "da disciplina"}</p>${board(st)}${end}`;
+}
+function redoWrong(scope) {
+  const list = scope === "all" ? D.items : itemsOf(view.d);
+  const w = wrongOf(list);
+  if (!w.length) return;
+  for (const i of w) { delete ST.a[i.id]; delete ST.t[i.id]; delete ST.x[i.id]; delete ST.p[i.id]; }
+  save();
+  if (scope === "all") { view.ids = w.map((i) => i.id); show(REDO, true); return; }
+  if (view.d === REDO) view.ids = w.map((i) => i.id), view.filter = "all";
+  else view.filter = "todo";
+  renderDisc(); scrollTo(0, 0);
+}
+function stats(list) {
+  let c = 0, e = 0;
+  for (const i of list) { const v = ST.a[i.id]; if (v) v === i.g ? c++ : e++; }
+  return { n: list.length, c, e, f: c + e, left: list.length - c - e };
+}
+function daysLeft() {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const p = new Date(PROVA); p.setHours(0, 0, 0, 0);
+  return Math.round((p - now) / 864e5);
+}
+
+/* ---------- tela inicial ---------- */
+function discCard(s) {
+  const st = stats(itemsOf(s.d));
+  const w = st.n ? Math.round(100 * st.f / st.n) : 0;
+  const lab = !st.n ? "Questões a caminho" : st.left ? `Faltam ${st.left}` : "Todas feitas";
+  return `<button type="button" class="disc${st.n && !st.left ? " done" : ""}" data-act="open" data-d="${esc(s.d)}">
+    <span class="nm">${esc(s.nome)}</span>
+    <div class="prog"><i style="width:${w}%"></i></div>
+    <div class="st"><span>${st.f} de ${st.n} feitas · ${pct(st.c, st.f)} de acerto</span><span class="go">${lab} ›</span></div>
+  </button>`;
+}
+function renderHome() {
+  const all = stats(D.items);
+  const dl = daysLeft();
+  const g = D.subj.filter((s) => s.bloco === "Conhecimentos Gerais");
+  const e = D.subj.filter((s) => s.bloco !== "Conhecimentos Gerais");
+  $("home").innerHTML = `<div class="hero">
+      <p class="k">${dl > 1 ? `Prova em ${dl} dias · 31/01, 8h` : dl === 1 ? "Prova amanhã · 31/01, 8h" : dl === 0 ? "Prova hoje · 8h" : "Prova em 31/01/2027"}<span class="ver">Versão ${esc(APP_VER)}</span></p>
+      <div class="gboard"><p class="bt">Placar geral · ${all.f} de ${all.n} feitas</p>${board(all, true)}
+        ${all.e ? `<button type="button" class="btn go" data-act="redo-wrong" data-scope="all">Refazer as ${all.e} erradas de todas as disciplinas</button>` : ""}</div>
+    </div>
+    <p class="grp">Conhecimentos Gerais · 20 na prova</p>
+    <div class="discs">${g.map(discCard).join("")}</div>
+    <p class="grp">TI e Ciência de Dados · 50 na prova</p>
+    <div class="discs">${e.map(discCard).join("")}</div>
+    <p class="foot hint">Versão do app: <b>${esc(APP_VER)}</b></p>`;
+}
+
+/* ---------- disciplina ---------- */
+function filtered() {
+  const list = itemsOf(view.d);
+  if (view.filter === "todo") return list.filter((i) => !ST.a[i.id]);
+  if (view.filter === "wrong") return list.filter((i) => ST.a[i.id] && ST.a[i.id] !== i.g);
+  return list;
+}
+function refLink(r) {
+  const F = (D && D.fonte) || {};
+  if (!r) return "";
+  return F.url ? `<a href="${esc(F.url)}${encodeURIComponent(r)}" target="_blank" rel="noopener">${esc(F.rot || "")} #${esc(r)}</a>` : `#${esc(r)}`;
+}
+function card(i, n) {
+  const v = ST.a[i.id];
+  const src = i.orig === "adaptada"
+    ? `Adaptada de FGV ${esc(i.base.y)} · ${esc(i.base.org)} · ${refLink(i.base.ref)}`
+    : `FGV ${esc(i.y)} · ${esc(i.org)} · ${refLink(i.ref)}`;
+  const status = v ? (v === i.g ? `<span class="tag ok">Acertou</span>` : `<span class="tag bad">Errou</span>`) : "";
+  let body;
+  if (!v) {
+    const s = sel[i.id] || "", sk = strikesOf(i.id);
+    body = `<ol class="opts">${i.o.map((t, k) => { const L = LETTERS[k]; return `<li class="row"><button type="button" class="opt${sk[L] ? " struck" : ""}" data-act="sel" data-i="${esc(i.id)}" data-v="${L}" aria-pressed="${s === L}"><span class="l">${L}</span><span class="t">${esc(t)}</span></button><button type="button" class="cut${sk[L] ? " on" : ""}" data-act="cut" data-i="${esc(i.id)}" data-v="${L}" aria-pressed="${!!sk[L]}" aria-label="${sk[L] ? "Desfazer risco da" : "Riscar a"} alternativa ${L}" title="${sk[L] ? "Desfazer risco" : "Riscar"}">${SCISSORS}</button></li>`; }).join("")}</ol>
+      <p class="hint tiphint">Toque na alternativa para selecionar. Para eliminar, toque na tesoura (ou toque de novo na alternativa selecionada).</p>
+      <div class="acts"><button type="button" class="btn go" data-act="ok" data-i="${esc(i.id)}" ${s ? "" : "disabled"}>${s ? `Enviar resposta ${s}` : "Selecione uma alternativa"}</button></div>`;
+  } else {
+    const right = v === i.g;
+    body = `<ol class="opts">${i.o.map((t, k) => {
+        const L = LETTERS[k], isR = L === i.g, isC = L === v;
+        const cls = isR ? " right" : isC ? " wrong" : strikesOf(i.id)[L] ? " struck" : "";
+        const mk = isR && isC ? "Sua resposta ✓" : isR ? "Correta" : isC ? "Sua resposta" : "";
+        return `<li><div class="opt${cls}"><span class="l">${L}</span><span class="t">${esc(t)}</span>${mk ? `<span class="mk">${mk}</span>` : ""}</div></li>`;
+      }).join("")}</ol>
+      <div class="res ${right ? "ok" : "bad"}"><p class="h">${right ? "Você acertou" : `Você marcou ${v}. A correta é ${i.g}`}</p><p class="cm">${esc(i.c)}</p></div>
+      <div class="acts"><button type="button" class="btn" data-act="next" data-i="${esc(i.id)}">${view.d && !stats(itemsOf(view.d)).left ? "Ver o placar ↑" : "Próxima questão ↓"}</button><button type="button" class="lk" data-act="redo" data-i="${esc(i.id)}">Refazer esta</button></div>`;
+  }
+  return `<article class="q" id="q-${esc(i.id)}">
+    <div class="hd"><span class="num">Questão ${n}</span><span class="tag ${i.orig === "adaptada" ? "ad" : "real"}">${i.orig === "adaptada" ? "Adaptada" : "Real"}</span>${status}<span class="src">${src} · ${view.d === REDO ? esc((subjByD[i.d] || {}).nome || "") + " · " : ""}${esc(i.t)}</span></div>
+    <p class="x">${esc(i.x)}</p>${body}</article>`;
+}
+function renderDisc() {
+  const s = subjOf(view.d), all = itemsOf(view.d), st = stats(all);
+  $("title").innerHTML = `${esc(s.nome)}<span class="sub">${st.f} de ${st.n} feitas · ${st.c} acertos</span>`;
+  const list = filtered();
+  const idx = Object.fromEntries(all.map((i, k) => [i.id, k + 1]));
+  const wrongN = all.filter((i) => ST.a[i.id] && ST.a[i.id] !== i.g).length;
+  $("disc").innerHTML = `<div id="dboard">${discBoard()}</div><div class="seg" role="group" aria-label="Filtro">
+      <button type="button" data-act="f" data-f="all" aria-pressed="${view.filter === "all"}">Todas (${st.n})</button>
+      <button type="button" data-act="f" data-f="todo" aria-pressed="${view.filter === "todo"}">A fazer (${st.left})</button>
+      <button type="button" data-act="f" data-f="wrong" aria-pressed="${view.filter === "wrong"}">Erradas (${wrongN})</button>
+    </div>
+    ${list.length ? list.map((i) => card(i, idx[i.id])).join("") : `<p class="empty">${!all.length ? (view.d === REDO ? "Nenhuma questão para refazer." : "As questões desta disciplina chegam nos próximos lotes.") : view.filter === "todo" ? "Você já fez todas as questões desta disciplina." : "Nenhuma questão errada aqui."}</p>`}
+    ${list.length ? `<p class="foot"><button type="button" class="btn" data-act="home">‹ Voltar às disciplinas</button></p>` : ""}`;
+}
+function redrawCard(id) {
+  const el = $("q-" + id); if (!el) return;
+  const all = itemsOf(view.d); const n = all.findIndex((i) => i.id === id) + 1;
+  const tmp = document.createElement("div"); tmp.innerHTML = card(byId[id], n);
+  el.replaceWith(tmp.firstElementChild);
+  const s = subjOf(view.d), st = stats(all);
+  $("title").innerHTML = `${esc(s.nome)}<span class="sub">${st.f} de ${st.n} feitas · ${st.c} acertos</span>`;
+  const bd = $("dboard"); if (bd) bd.innerHTML = discBoard();
+}
+
+/* ---------- navegação (o botão voltar do Android volta às disciplinas) ---------- */
+function show(d, push) {
+  closeMenu();
+  view.d = d || null;
+  $("home").hidden = !!d; $("disc").hidden = !d; $("backBtn").hidden = !d;
+  if (d) { view.filter = "all"; renderDisc(); if (push) history.pushState({ d }, ""); }
+  else { $("title").innerHTML = `Revisão SP Águas<span class="sub">Analista · TI e Ciência de Dados · FGV</span>`; renderHome(); }
+  scrollTo(0, 0);
+}
+let skipPop = false;
+addEventListener("popstate", (ev) => {
+  if (skipPop) { skipPop = false; return; }
+  if (!$("sheet").hidden) { $("sheet").hidden = true; $("sheetBg").hidden = true; return; }
+  show(ev.state && ev.state.d ? ev.state.d : null, false);
+});
+
+/* ---------- menu ---------- */
+function openMenu() {
+  const wasOpen = !$("sheet").hidden;
+  let last = ""; try { last = localStorage.getItem(STORE_KEY + "-ultimo-backup") || ""; } catch (e) { last = ""; }
+  const dark = (document.documentElement.dataset.theme || "dark") === "dark";
+  $("sheet").innerHTML = `<h2>Menu</h2>
+    <p><b>Backup do progresso</b><br><span class="hint">${last ? "Último backup: " + esc(new Date(last).toLocaleString("pt-BR")) : "Nenhum backup exportado ainda."} O progresso já fica salvo no tablet; o arquivo serve para trocar de aparelho.</span></p>
+    <div class="row"><button type="button" class="btn go" data-act="bk-export">Exportar backup</button><button type="button" class="btn" data-act="bk-import">Importar backup</button></div>
+    <p id="bkNote" class="hint" role="status"></p>
+    <p><b>Aparência</b></p>
+    <div class="row"><button type="button" class="btn" data-act="theme">${dark ? "Usar tema claro" : "Usar tema escuro"}</button></div>
+    <p><b>Zerar</b></p>
+    <div class="row" id="zeroRow"><button type="button" class="btn" data-act="ask-zero">Apagar todo o progresso</button></div>
+    <p class="hint">${esc(saveErr ? "Atenção: o último salvamento falhou no armazenamento principal; exporte um backup." : "Progresso salvo neste aparelho" + (savedAt ? " às " + new Date(savedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "") + ".")}<br>
+    <span id="offNote">${esc(offMsg)}</span><br>Versão do app ${esc(APP_VER)} · ${D.items.length} questões (${D.items.filter((i) => i.orig === "real").length} reais, ${D.items.filter((i) => i.orig === "adaptada").length} adaptadas).</p>
+    <div class="row"><button type="button" class="btn" data-act="close">Fechar</button></div>`;
+  $("sheet").hidden = false; $("sheetBg").hidden = false;
+  if (!wasOpen) history.pushState({ d: view.d, menu: 1 }, "");
+}
+function closeMenu() {
+  if ($("sheet").hidden) return;
+  $("sheet").hidden = true; $("sheetBg").hidden = true;
+  if (history.state && history.state.menu) { skipPop = true; history.back(); }
+}
+
+/* ---------- backup ---------- */
+function backupName() {
+  const d = new Date(), p = (n) => String(n).padStart(2, "0");
+  return `backup-revisao-sp-aguas-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
+}
+const backupObj = () => ({ app: "revisao-sp-aguas", v: 2, exportadoEm: new Date().toISOString(), versaoBanco: D.ver, st: ST });
+function exportBackup() {
+  const name = backupName();
+  const url = URL.createObjectURL(new Blob([JSON.stringify(backupObj())], { type: "application/json" }));
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  try { localStorage.setItem(STORE_KEY + "-ultimo-backup", new Date().toISOString()); } catch (e) { /* nada */ }
+  $("bkNote").textContent = `Salvo como ${name}, na pasta Downloads.`;
+}
+let pending = null;
+async function readBackup(file) {
+  pending = null;
+  try {
+    const x = JSON.parse(await file.text());
+    if (!x || x.app !== "revisao-sp-aguas" || !x.st) throw new Error("não é um backup desta revisão");
+    pending = clean(x.st);
+    $("bkNote").innerHTML = `Backup com ${Object.keys(pending.a).length} respostas.
+      <div class="row"><button type="button" class="btn go" data-act="imp-merge">Juntar ao atual</button><button type="button" class="btn danger" data-act="imp-replace">Substituir o atual</button></div>`;
+  } catch (e) { $("bkNote").textContent = "Não consegui ler o arquivo: " + (e && e.message ? e.message : e) + "."; }
+}
+function applyImport(mode) {
+  if (!pending) return;
+  try { localStorage.setItem(STORE_KEY + "-antes-importar", JSON.stringify({ t: Date.now(), st: ST })); } catch (e) { /* nada */ }
+  if (mode === "replace") ST = pending;
+  else for (const id in pending.a) if (!ST.a[id]) { ST.a[id] = pending.a[id]; ST.t[id] = pending.t[id] || Date.now(); }
+  pending = null; save();
+  $("bkNote").textContent = mode === "replace" ? "Progresso substituído." : "Backup juntado ao progresso.";
+  view.d ? renderDisc() : renderHome();
+}
+
+/* ---------- toques ---------- */
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const id = b.dataset.i;
+  switch (b.dataset.act) {
+    case "open": show(b.dataset.d, true); break;
+    case "home": if (view.d) history.back(); break;
+    case "f": view.filter = b.dataset.f; renderDisc(); break;
+    case "redo-wrong": redoWrong(b.dataset.scope); break;
+    case "sel": {
+      if (ST.a[id]) return;
+      const L = b.dataset.v, sk = strikesOf(id);
+      if (sk[L]) { delete sk[L]; sel[id] = L; }            // riscada -> selecionada
+      else if (sel[id] === L) { delete sel[id]; sk[L] = 1; } // selecionada -> riscada
+      else sel[id] = L;                                       // nada -> selecionada
+      setStrikes(id, sk); save(); redrawCard(id); break;
+    }
+    case "cut": {                                             // tesoura: risca ou desfaz o risco
+      if (ST.a[id]) return;
+      const L = b.dataset.v, sk = strikesOf(id);
+      if (sk[L]) delete sk[L]; else { sk[L] = 1; if (sel[id] === L) delete sel[id]; }
+      setStrikes(id, sk); save(); redrawCard(id); break;
+    }
+    case "ok":
+      if (!sel[id] || ST.a[id]) return;
+      ST.a[id] = sel[id]; ST.t[id] = Date.now(); delete sel[id]; save(); redrawCard(id); break;
+    case "redo": delete ST.a[id]; delete ST.t[id]; delete ST.x[id]; delete ST.p[id]; save(); redrawCard(id); break;
+    case "next": {
+      const list = filtered(); const k = list.findIndex((i) => i.id === id);
+      const nx = list.slice(k + 1).find((i) => !ST.a[i.id]) || list[k + 1];
+      if (!stats(itemsOf(view.d)).left) { scrollTo({ top: 0, behavior: "smooth" }); break; }
+      const el = nx && $("q-" + nx.id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      else b.textContent = "Fim da lista";
+      break;
+    }
+    case "menu": if (D) openMenu(); break;
+    case "close": closeMenu(); break;
+    case "theme": {
+      const t = (document.documentElement.dataset.theme || "dark") === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = t;
+      try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* nada */ }
+      openMenu(); break;
+    }
+    case "ask-zero": $("zeroRow").innerHTML = `<span>Apagar todas as respostas deste tablet?</span><button type="button" class="btn danger" data-act="zero">Sim, apagar</button><button type="button" class="btn" data-act="close">Cancelar</button>`; break;
+    case "zero": ST = { a: {}, t: {}, p: {}, x: {} }; save(); closeMenu(); view.d ? renderDisc() : renderHome(); break;
+    case "bk-export": exportBackup(); break;
+    case "bk-import": $("bkFile").click(); break;
+    case "imp-merge": applyImport("merge"); break;
+    case "imp-replace": applyImport("replace"); break;
+    case "upd-reload": location.reload(); break;
+  }
+});
+$("bkFile").addEventListener("change", (ev) => { const f = ev.target.files && ev.target.files[0]; if (f) readBackup(f); ev.target.value = ""; });
+
+/* ---------- chave e banco cifrado ---------- */
+function b64urlToBytes(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+  const bin = atob(s), out = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) out[k] = bin.charCodeAt(k);
+  return out;
+}
+async function getKey() {
+  const m = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{43})/);
+  if (m) {
+    try { localStorage.setItem(KEY_KEY, m[1]); } catch (e) { /* nada */ }
+    await idbPut("key", m[1]);
+    history.replaceState(null, "", location.pathname + location.search);
+    return m[1];
+  }
+  let k = null; try { k = localStorage.getItem(KEY_KEY); } catch (e) { k = null; }
+  if (!k) { k = await idbGet("key"); if (k) try { localStorage.setItem(KEY_KEY, k); } catch (e) { /* nada */ } }
+  return k;
+}
+async function decryptBank(buf, keyB64) {
+  const key = await crypto.subtle.importKey("raw", b64urlToBytes(keyB64), "AES-GCM", false, ["decrypt"]);
+  const bytes = new Uint8Array(buf);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12), additionalData: new TextEncoder().encode("revisao-sp-aguas") }, key, bytes.slice(12));
+  const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(stream).text());
+}
+function askKey(msg) {
+  const box = $("loading"); box.classList.add("err");
+  $("loadMsg").innerHTML = `${esc(msg)}<br><br>Abra o <b>link de instalação</b> no Chrome do tablet (ele traz a chave) ou cole a chave:
+    <input id="keyIn" class="key" autocomplete="off" spellcheck="false" placeholder="chave de 43 caracteres">
+    <br><button type="button" class="btn go" id="keyGo" style="margin-top:10px">Abrir</button>
+    <br><br><small>Versão do app: ${esc(APP_VER)}</small>`;
+  $("keyGo").addEventListener("click", async () => {
+    const v = ($("keyIn").value || "").trim().replace(/^.*k=/, "");
+    if (!/^[A-Za-z0-9_-]{43}$/.test(v)) { $("keyIn").value = ""; $("keyIn").placeholder = "a chave tem 43 caracteres"; return; }
+    try { localStorage.setItem(KEY_KEY, v); } catch (e) { /* nada */ }
+    await idbPut("key", v); location.reload();
+  });
+}
+async function loadData() {
+  const key = await getKey();
+  if (!key) { askKey("Este aparelho ainda não tem a chave das questões."); return null; }
+  const r = await fetch("bank.bin");
+  if (!r.ok) throw new Error("banco de questões não encontrado (HTTP " + r.status + ")");
+  const buf = await r.arrayBuffer();
+  try { return await decryptBank(buf, key); }
+  catch (e) { askKey("A chave guardada neste aparelho não abre as questões."); return null; }
+}
+
+/* ---------- offline e atualização ---------- */
+let offMsg = "Preparando o uso sem internet…";
+function registerSW() {
+  if (!("serviceWorker" in navigator)) { offMsg = "Este navegador não permite uso offline. Use o Chrome."; return; }
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then((reg) => {
+    if (navigator.onLine) reg.update().catch(() => {});
+    navigator.serviceWorker.ready.then(() => { offMsg = "Pronto para usar sem internet."; });
+  }).catch(() => { offMsg = "Não consegui preparar o uso offline. Abra pelo Chrome com internet mais uma vez."; });
+  let done = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!had || done) return; done = true;
+    // versão nova: seleções e riscos ficam salvos, então recarrega sozinho
+    save(); location.reload();
+  });
+}
+async function askPersist() {
+  try { if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch (e) { /* nada */ }
+}
+
+(function initTheme() {
+  let t = "dark"; try { t = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) { t = "dark"; }
+  document.documentElement.dataset.theme = t;
+})();
+registerSW();
+loadData().then(async (d) => {
+  if (!d) return;
+  D = d;
+  byId = Object.fromEntries(D.items.map((i) => [i.id, i]));
+  subjByD = Object.fromEntries(D.subj.map((s) => [s.d, s]));
+  await loadLocal();
+  askPersist();
+  $("loading").hidden = true;
+  history.replaceState({ d: null }, "");
+  show(null, false);
+}).catch((e) => {
+  $("loading").classList.add("err");
+  $("loadMsg").textContent = "Não consegui abrir as questões. Detalhe: " + (e && e.message ? e.message : e);
+});
+
+</script>
+</body>
+</html>
