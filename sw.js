@@ -1,7 +1,7 @@
 /* Service worker da Revisão SP Águas: guarda o app e o banco para uso offline.
    index.html e bank.bin: busca na rede (até 4 s) e cai no guardado se estiver sem internet.
    Demais arquivos: guardado primeiro. Versão nova recarrega as telas abertas. */
-const CACHE = "revisao-spaguas-9-6a2cfa72bb";
+const CACHE = "revisao-spaguas-10-bc0a1d5eb3";
 const FILES = ["./", "index.html", "bank.bin", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts/poppins-latin-400-normal.woff2", "fonts/poppins-latin-500-normal.woff2", "fonts/poppins-latin-600-normal.woff2", "fonts/poppins-latin-700-normal.woff2"];
 const FRESH = ["index.html", "bank.bin"];
 
