@@ -249,7 +249,7 @@ input.key { width: 100%; min-height: 48px; border-radius: 12px; border: 1px soli
 
 <script>
 "use strict";
-const APP_VER = "8";
+const APP_VER = "9";
 /* Revisão SP Águas: toque na disciplina, resolva a lista, envie, leia o comentário. */
 const STORE_KEY = "spaguas-v6";          // progresso (v6 começou zerado, a pedido)
 const KEY_KEY = "spaguas-rev-chave";     // chave do banco cifrado (mesma da v1)
@@ -259,7 +259,8 @@ const PROVA = new Date(2027, 0, 31, 8, 0, 0);
 const SCISSORS = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`;
 
 let D = null, byId = {}, subjByD = {};
-let ST = { a: {}, t: {}, p: {}, x: {} }; // a[id] = letra enviada; t[id] = hora; p[id] = selecionada (não enviada); x[id] = letras riscadas
+let ST = { a: {}, t: {}, p: {}, x: {}, d: {}, z: 0 }; // a[id] = letra enviada; t[id] = hora; p[id] = selecionada (não enviada); x[id] = riscadas; d[id] = hora em que a resposta foi apagada (refazer); z = hora do último "zerar"
+const emptyST = (z) => ({ a: {}, t: {}, p: {}, x: {}, d: {}, z: z || 0 });
 const sel = new Proxy({}, { get: (_, id) => ST.p[id], set: (_, id, v) => { ST.p[id] = v; return true; }, deleteProperty: (_, id) => { delete ST.p[id]; return true; }, ownKeys: () => Reflect.ownKeys(ST.p), getOwnPropertyDescriptor: (_, id) => Reflect.getOwnPropertyDescriptor(ST.p, id) });
 function strikesOf(id) { const o = {}; for (const L of ST.x[id] || "") o[L] = 1; return o; }
 function setStrikes(id, o) { const v = LETTERS.split("").filter((L) => o[L]).join(""); if (v) ST.x[id] = v; else delete ST.x[id]; }
@@ -293,21 +294,52 @@ async function idbPut(k, v) {
 }
 let savedAt = 0, saveErr = false;
 function clean(s) {
-  const o = { a: {}, t: {}, p: {}, x: {} };
+  const o = emptyST();
   const ok1 = (v) => typeof v === "string" && v.length === 1 && LETTERS.includes(v);
   if (s && typeof s === "object") {
-    for (const id in s.a || {}) if (ok1(s.a[id])) { o.a[id] = s.a[id]; o.t[id] = +((s.t || {})[id]) || 0; }
+    o.z = +s.z || 0;
+    for (const id in s.d || {}) { const t = +s.d[id] || 0; if (t > o.z) o.d[id] = t; }
+    for (const id in s.a || {}) if (ok1(s.a[id])) { const t = +((s.t || {})[id]) || 0; if (!o.z || t > o.z) { o.a[id] = s.a[id]; o.t[id] = t; } }
     for (const id in s.p || {}) if (ok1(s.p[id]) && !o.a[id]) o.p[id] = s.p[id];
     for (const id in s.x || {}) if (typeof s.x[id] === "string") { const v = LETTERS.split("").filter((L) => s.x[id].includes(L)).join(""); if (v) o.x[id] = v; }
   }
   return o;
 }
-function save() {
+function save(noSync) {
   savedAt = Math.max(Date.now(), savedAt + 1);
   const snap = { v: 2, t: savedAt, st: ST };
   try { localStorage.setItem(STORE_KEY, JSON.stringify(snap)); saveErr = false; } catch (e) { saveErr = true; }
   idbPut("state6", snap);
+  if (!noSync && typeof scheduleSync === "function") scheduleSync(5000);
 }
+function unanswer(id) { delete ST.a[id]; delete ST.t[id]; delete ST.x[id]; delete ST.p[id]; ST.d[id] = Date.now(); }
+
+/* ---------- junção de dois progressos (aparelho x nuvem) sem perder respostas ---------- */
+function mergeStates(L, Rm) {
+  L = clean(L); Rm = clean(Rm);
+  const out = emptyST(Math.max(L.z, Rm.z));
+  const ids = new Set([...Object.keys(L.a), ...Object.keys(Rm.a), ...Object.keys(L.d), ...Object.keys(Rm.d)]);
+  for (const id of ids) {
+    const ev = [];
+    if (L.a[id]) ev.push({ k: "a", v: L.a[id], t: L.t[id] || 0, src: "L" });
+    if (Rm.a[id]) ev.push({ k: "a", v: Rm.a[id], t: Rm.t[id] || 0, src: "R" });
+    if (L.d[id]) ev.push({ k: "d", t: L.d[id], src: "L" });
+    if (Rm.d[id]) ev.push({ k: "d", t: Rm.d[id], src: "R" });
+    ev.sort((x, y) => (y.t - x.t) || (x.k === "a" ? -1 : 1));
+    const w = ev[0];
+    if (out.z && w.t <= out.z) continue;
+    if (w.k === "a") { out.a[id] = w.v; out.t[id] = w.t; }
+    else { out.d[id] = w.t; if (w.src === "R" && L.a[id]) { delete L.x[id]; delete L.p[id]; } }
+  }
+  const zeroedByRemote = Rm.z > L.z;
+  for (const id in L.x) if (!zeroedByRemote) out.x[id] = L.x[id];
+  for (const id in L.p) if (!zeroedByRemote && !out.a[id]) out.p[id] = L.p[id];
+  for (const id in Rm.x) if (!(id in L.x) && !(id in L.p) && !L.a[id] && !(out.d[id] && !out.a[id])) out.x[id] = Rm.x[id];
+  for (const id in Rm.p) if (!(id in L.x) && !(id in L.p) && !L.a[id] && !out.a[id]) out.p[id] = Rm.p[id];
+  return out;
+}
+const sameAnswers = (x, y) => JSON.stringify([x.a, x.t, x.d, x.z]) === JSON.stringify([y.a, y.t, y.d, y.z]);
+const sameAll = (x, y) => sameAnswers(x, y) && JSON.stringify([x.p, x.x]) === JSON.stringify([y.p, y.x]);
 async function loadLocal() {
   let a = null;
   try { a = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { a = null; }
@@ -345,7 +377,7 @@ function redoWrong(scope) {
   const list = scope === "all" ? D.items : itemsOf(view.d);
   const w = wrongOf(list);
   if (!w.length) return;
-  for (const i of w) { delete ST.a[i.id]; delete ST.t[i.id]; delete ST.x[i.id]; delete ST.p[i.id]; }
+  for (const i of w) unanswer(i.id);
   save();
   if (scope === "all") { view.ids = w.map((i) => i.id); show(REDO, true); return; }
   if (view.d === REDO) view.ids = w.map((i) => i.id), view.filter = "all";
@@ -479,6 +511,9 @@ function openMenu() {
     <p><b>Backup do progresso</b><br><span class="hint">${last ? "Último backup: " + esc(new Date(last).toLocaleString("pt-BR")) : "Nenhum backup exportado ainda."} O progresso já fica salvo no tablet; o arquivo serve para trocar de aparelho.</span></p>
     <div class="row"><button type="button" class="btn go" data-act="bk-export">Exportar backup</button><button type="button" class="btn" data-act="bk-import">Importar backup</button></div>
     <p id="bkNote" class="hint" role="status"></p>
+    <p><b>Sincronizar entre aparelhos</b><br><span class="hint">Junta as respostas do computador e do tablet por um gist secreto no seu GitHub, guardado cifrado. Sem internet, tudo continua funcionando e a junção é feita quando a conexão voltar.</span></p>
+    ${syncBox()}
+    <p id="syncNote" class="hint" role="status">${esc(syncStatusText())}</p>
     <p><b>Aparência</b></p>
     <div class="row"><button type="button" class="btn" data-act="theme">${dark ? "Usar tema claro" : "Usar tema escuro"}</button></div>
     <p><b>Zerar</b></p>
@@ -523,8 +558,15 @@ async function readBackup(file) {
 function applyImport(mode) {
   if (!pending) return;
   try { localStorage.setItem(STORE_KEY + "-antes-importar", JSON.stringify({ t: Date.now(), st: ST })); } catch (e) { /* nada */ }
-  if (mode === "replace") ST = pending;
-  else for (const id in pending.a) if (!ST.a[id]) { ST.a[id] = pending.a[id]; ST.t[id] = pending.t[id] || Date.now(); }
+  if (mode === "replace") {
+    const z = Date.now(); ST = clean(pending); ST.z = z; ST.d = {};
+    for (const id in ST.a) ST.t[id] = z + 1;
+  } else {
+    // importar é um pedido explícito: as respostas do arquivo valem mesmo se este aparelho foi zerado depois
+    const p2 = clean(pending); p2.z = 0;
+    for (const id in p2.a) if (ST.z && p2.t[id] <= ST.z) p2.t[id] = ST.z + 1;
+    ST = mergeStates(ST, p2);
+  }
   pending = null; save();
   $("bkNote").textContent = mode === "replace" ? "Progresso substituído." : "Backup juntado ao progresso.";
   view.d ? renderDisc() : renderHome();
@@ -555,8 +597,8 @@ document.addEventListener("click", (ev) => {
     }
     case "ok":
       if (!sel[id] || ST.a[id]) return;
-      ST.a[id] = sel[id]; ST.t[id] = Date.now(); delete sel[id]; save(); redrawCard(id); break;
-    case "redo": delete ST.a[id]; delete ST.t[id]; delete ST.x[id]; delete ST.p[id]; save(); redrawCard(id); break;
+      ST.a[id] = sel[id]; ST.t[id] = Date.now(); delete ST.d[id]; delete sel[id]; save(); redrawCard(id); break;
+    case "redo": unanswer(id); save(); redrawCard(id); break;
     case "next": {
       const list = filtered(); const k = list.findIndex((i) => i.id === id);
       const nx = list.slice(k + 1).find((i) => !ST.a[i.id]) || list[k + 1];
@@ -575,12 +617,15 @@ document.addEventListener("click", (ev) => {
       openMenu(); break;
     }
     case "ask-zero": $("zeroRow").innerHTML = `<span>Apagar todas as respostas deste tablet?</span><button type="button" class="btn danger" data-act="zero">Sim, apagar</button><button type="button" class="btn" data-act="close">Cancelar</button>`; break;
-    case "zero": ST = { a: {}, t: {}, p: {}, x: {} }; save(); closeMenu(); view.d ? renderDisc() : renderHome(); break;
+    case "zero": ST = emptyST(Date.now()); save(); closeMenu(); view.d ? renderDisc() : renderHome(); break;
     case "bk-export": exportBackup(); break;
     case "bk-import": $("bkFile").click(); break;
     case "imp-merge": applyImport("merge"); break;
     case "imp-replace": applyImport("replace"); break;
     case "upd-reload": location.reload(); break;
+    case "sync-on": syncTurnOn(); break;
+    case "sync-now": syncNow(true); break;
+    case "sync-off": syncTurnOff(); break;
   }
 });
 $("bkFile").addEventListener("change", (ev) => { const f = ev.target.files && ev.target.files[0]; if (f) readBackup(f); ev.target.value = ""; });
@@ -634,6 +679,141 @@ async function loadData() {
   catch (e) { askKey("A chave guardada neste aparelho não abre as questões."); return null; }
 }
 
+/* ---------- sincronização entre aparelhos (gist secreto, cifrado com a chave do banco) ---------- */
+const SYNC_TOK = "spaguas-sync-token", SYNC_GIST = "spaguas-sync-gist", SYNC_LAST = "spaguas-sync-ultimo";
+const GIST_DESC = "revisao-sp-aguas-progresso", GIST_FILE = "progresso.bin", SYNC_AAD = "revisao-sp-aguas-progresso";
+const GH = "https://api.github.com";
+let syncTok = null, syncMsg = "", syncBusy = false, syncAgain = false, syncTimer = null, syncOkAt = 0;
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* nada */ } };
+function syncBox() {
+  if (!syncTok) return `<input id="syncTok" class="key" type="password" autocomplete="off" spellcheck="false" placeholder="cole aqui o token do GitHub (só permissão de gist)">
+    <div class="row"><button type="button" class="btn go" data-act="sync-on">Ligar sincronização</button></div>`;
+  return `<div class="row"><button type="button" class="btn go" data-act="sync-now">Sincronizar agora</button><button type="button" class="btn" data-act="sync-off">Desligar sincronização</button></div>`;
+}
+function syncStatusText() {
+  if (!syncTok) return "Sincronização desligada neste aparelho.";
+  if (syncBusy) return "Sincronizando…";
+  if (syncMsg) return syncMsg;
+  const last = +lsGet(SYNC_LAST) || 0;
+  return last ? "Última sincronização: " + new Date(last).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + "." : "Ligada. Ainda não sincronizou.";
+}
+function showSyncStatus() { const el = $("syncNote"); if (el) el.textContent = syncStatusText(); }
+async function syncInit() {
+  syncTok = lsGet(SYNC_TOK);
+  if (!syncTok) { syncTok = await idbGet("syncToken"); if (syncTok) lsSet(SYNC_TOK, syncTok); }
+  if (!syncTok) return;
+  addEventListener("online", () => syncNow());
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - syncOkAt > 30000) syncNow(); });
+  if (navigator.onLine !== false) await syncNow();
+}
+async function syncTurnOn() {
+  const v = (($("syncTok") || {}).value || "").trim();
+  if (!/^(ghp_|github_pat_|gho_)?[A-Za-z0-9_]{20,255}$/.test(v)) { syncMsg = "Esse texto não parece um token do GitHub. Copie o token inteiro e cole de novo."; showSyncStatus(); return; }
+  const first = !syncTok;
+  syncTok = v; lsSet(SYNC_TOK, v); await idbPut("syncToken", v); syncMsg = "";
+  if (first) { addEventListener("online", () => syncNow()); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - syncOkAt > 30000) syncNow(); }); }
+  openMenu(); await syncNow(true);
+}
+async function syncTurnOff() {
+  syncTok = null; lsSet(SYNC_TOK, null); lsSet(SYNC_GIST, null); await idbPut("syncToken", null); syncMsg = "";
+  openMenu();
+}
+function scheduleSync(ms) {
+  if (!syncTok) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(), ms);
+}
+async function gh(path, opt) {
+  opt = opt || {};
+  const r = await fetch(GH + path, { method: opt.method || "GET", cache: "no-store",
+    headers: Object.assign({ Authorization: "Bearer " + syncTok, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }, opt.body ? { "Content-Type": "application/json" } : {}),
+    body: opt.body ? JSON.stringify(opt.body) : undefined });
+  if (!r.ok) { const e = new Error("http " + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+async function syncKey(use) {
+  const k = await getKey(); if (!k) throw Object.assign(new Error("sem chave"), { nokey: 1 });
+  return crypto.subtle.importKey("raw", b64urlToBytes(k), "AES-GCM", false, [use]);
+}
+const bytesToB64 = (b) => { let s = ""; for (let k = 0; k < b.length; k += 0x8000) s += String.fromCharCode.apply(null, b.subarray(k, k + 0x8000)); return btoa(s); };
+const b64ToBytes = (s) => { const bin = atob(String(s).trim()); const o = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) o[k] = bin.charCodeAt(k); return o; };
+async function sealState(st) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(SYNC_AAD) }, await syncKey("encrypt"),
+    new TextEncoder().encode(JSON.stringify({ app: "revisao-sp-aguas", v: 1, em: Date.now(), st }))));
+  const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+  return bytesToB64(all);
+}
+async function openState(b64) {
+  const b = b64ToBytes(b64);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12), additionalData: new TextEncoder().encode(SYNC_AAD) }, await syncKey("decrypt"), b.slice(12));
+  const x = JSON.parse(new TextDecoder().decode(plain));
+  if (!x || x.app !== "revisao-sp-aguas" || !x.st) throw new Error("conteúdo inesperado");
+  return clean(x.st);
+}
+async function findGist() {
+  const id = lsGet(SYNC_GIST);
+  if (id) { try { return await gh("/gists/" + encodeURIComponent(id)); } catch (e) { if (e.status !== 404) throw e; lsSet(SYNC_GIST, null); } }
+  for (let page = 1; page <= 5; page++) {
+    const list = await gh("/gists?per_page=100&page=" + page);
+    const g = list.find((x) => x && x.description === GIST_DESC && x.files && x.files[GIST_FILE]);
+    if (g) { lsSet(SYNC_GIST, g.id); return gh("/gists/" + encodeURIComponent(g.id)); }
+    if (list.length < 100) break;
+  }
+  return null;
+}
+async function gistContent(g) {
+  const f = g.files[GIST_FILE];
+  if (!f) return null;
+  if (!f.truncated && typeof f.content === "string") return f.content;
+  const r = await fetch(f.raw_url, { cache: "no-store" });
+  if (!r.ok) throw Object.assign(new Error("http " + r.status), { status: r.status });
+  return r.text();
+}
+function syncErrText(e) {
+  if (e && e.nokey) return "Não sincronizei: este aparelho não tem a chave das questões.";
+  if (e && e.status === 401) return "Não sincronizei: o token do GitHub não vale mais (expirou ou foi apagado). Crie outro e ligue de novo.";
+  if (e && (e.status === 403 || e.status === 404)) return "Não sincronizei: o token não tem permissão de gist. Crie um token só com permissão de gist.";
+  if (e && e.status === 422) return "Não sincronizei: o GitHub recusou o pedido. Tente de novo mais tarde.";
+  if (e && e.status) return "Não sincronizei: o GitHub respondeu com erro (" + e.status + "). Tento de novo depois.";
+  if (e && e.badkey) return "Não sincronizei: o progresso guardado no GitHub foi gravado com outra chave das questões.";
+  return "Sem internet agora. Sincronizo quando a conexão voltar.";
+}
+async function syncNow(manual) {
+  if (!syncTok) return false;
+  if (syncBusy) { syncAgain = true; return false; }
+  clearTimeout(syncTimer);
+  syncBusy = true; showSyncStatus();
+  let ok = false;
+  try {
+    const g = await findGist();
+    let remote = null;
+    if (g) {
+      const txt = await gistContent(g);
+      if (txt) { try { remote = await openState(txt); } catch (e) { throw Object.assign(new Error("chave"), { badkey: 1 }); } }
+    }
+    // junta com o estado atual (inclui o que foi respondido enquanto a rede respondia)
+    const now = remote ? mergeStates(ST, remote) : clean(ST);
+    if (!sameAll(now, ST)) {
+      const redraw = !sameAnswers(now, ST);
+      ST = now; save(true);
+      if (redraw) { if (view.d) renderDisc(); else if (D) renderHome(); }
+    }
+    if (!remote || !sameAnswers(ST, remote) || JSON.stringify([ST.x, ST.p]) !== JSON.stringify([remote.x, remote.p])) {
+      const content = await sealState(ST);
+      if (g) await gh("/gists/" + encodeURIComponent(g.id), { method: "PATCH", body: { files: { [GIST_FILE]: { content } } } });
+      else { const n = await gh("/gists", { method: "POST", body: { description: GIST_DESC, public: false, files: { [GIST_FILE]: { content } } } }); if (n && n.id) lsSet(SYNC_GIST, n.id); }
+    }
+    syncMsg = ""; syncOkAt = Date.now(); lsSet(SYNC_LAST, String(syncOkAt)); ok = true;
+  } catch (e) {
+    syncMsg = syncErrText(e);
+  } finally {
+    syncBusy = false; showSyncStatus();
+  }
+  if (syncAgain) { syncAgain = false; scheduleSync(1500); }
+  return ok;
+}
+
 /* ---------- offline e atualização ---------- */
 let offMsg = "Preparando o uso sem internet…";
 function registerSW() {
@@ -669,6 +849,7 @@ loadData().then(async (d) => {
   $("loading").hidden = true;
   history.replaceState({ d: null }, "");
   show(null, false);
+  await syncInit();
 }).catch((e) => {
   $("loading").classList.add("err");
   $("loadMsg").textContent = "Não consegui abrir as questões. Detalhe: " + (e && e.message ? e.message : e);
